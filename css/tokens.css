@@ -1,0 +1,127 @@
+/* TrailCraft Scouts — Field-Handbook Design Tokens */
+:root {
+  /* Palette: Canvas Parchment Light Mode */
+  --bg-canvas: #f4efe4;
+  --bg-surface: #fbf8f1;
+  --bg-surface-alt: #ede5d4;
+  --bg-sash: #394d3b;
+  --bg-sash-stripe: #314333;
+
+  --ink-primary: #1f261e;
+  --ink-secondary: #4c5749;
+  --ink-muted: #6c7768;
+
+  --pine-primary: #245338;
+  --pine-hover: #1b402a;
+  --pine-soft: #e2ede5;
+
+  --amber-accent: #d46b23;
+  --amber-hover: #b85816;
+  --amber-soft: #fae9dc;
+
+  --border-color: #d6cbb7;
+  --border-stitch: #b9aa90;
+
+  --bronze: #c77b30;
+  --bronze-dark: #8c4f15;
+  --silver: #9aa7b5;
+  --silver-dark: #5f6c7a;
+  --gold: #e0a419;
+  --gold-dark: #9c6c00;
+
+  --success: #2a7a4b;
+  --success-soft: #e1f3e8;
+  --danger: #b53a2d;
+  --danger-soft: #fbe5e2;
+
+  /* Shadows & Elevation */
+  --shadow-sm: 0 2px 6px rgba(31, 38, 30, 0.06);
+  --shadow-md: 0 8px 22px rgba(31, 38, 30, 0.10);
+  --shadow-lg: 0 18px 40px rgba(20, 26, 20, 0.22);
+
+  /* Typography */
+  --font-display: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --topbar-height: 64px;
+  --sidebar-width: 236px;
+}
+
+/* Forest Camp Dark Mode */
+[data-theme="dark"] {
+  --bg-canvas: #131c17;
+  --bg-surface: #1b2821;
+  --bg-surface-alt: #24352c;
+  --bg-sash: #213026;
+  --bg-sash-stripe: #1a261e;
+
+  --ink-primary: #f0e9db;
+  --ink-secondary: #c2cdb8;
+  --ink-muted: #93a38f;
+
+  --pine-primary: #4c9a6c;
+  --pine-hover: #5eb280;
+  --pine-soft: #1f392a;
+
+  --amber-accent: #ea853a;
+  --amber-hover: #f39954;
+  --amber-soft: #3a2719;
+
+  --border-color: #2f4237;
+  --border-stitch: #455c4e;
+
+  --success: #52b076;
+  --success-soft: #1c3827;
+  --danger: #e26d5c;
+  --danger-soft: #3d211d;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
