@@ -104,9 +104,14 @@
       TC.engine.store.subscribe(() => this.syncChrome());
 
       // Navigation buttons
-      document.querySelectorAll('.nav-item').forEach((btn) => {
+      document.querySelectorAll('.nav-item[data-route]').forEach((btn) => {
         btn.addEventListener('click', () => this.navigate(btn.dataset.route));
       });
+
+      const sidebarBoredBtn = document.getElementById('sidebar-bored-btn');
+      if (sidebarBoredBtn) {
+        sidebarBoredBtn.addEventListener('click', () => TC.ui.openBoredModal());
+      }
 
       document.getElementById('brand-home-btn').addEventListener('click', () => this.navigate('basecamp'));
       document.getElementById('topbar-profile-btn').addEventListener('click', () => this.navigate('den'));

@@ -93,6 +93,18 @@
         </div>
       </section>
 
+      <!-- I'm Bored Random Challenge Banner -->
+      <section class="card card-stitched" style="margin-bottom:20px; background:linear-gradient(135deg, var(--bg-surface) 0%, var(--amber-soft) 100%); border-color:var(--amber-accent); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+        <div>
+          <span class="pill pill-core">${(TC.data.BORED_CHALLENGES || []).length} Instant Adventures</span>
+          <h3 class="card-title" style="margin-top:6px; font-size:1.3rem;">Feeling Bored? Spin a Random Challenge!</h3>
+          <p style="margin:4px 0 0; font-size:0.9rem; color:var(--ink-secondary);">Pull a surprise 5–15 minute Outdoor or Indoor/Urban mission, earn +25 XP, and auto-log it to your Field Logbook.</p>
+        </div>
+        <button type="button" class="btn btn-amber" id="bc-bored-card-btn" style="padding:12px 20px; font-size:0.98rem;">
+          &#9889; I'm Bored! Spin Now
+        </button>
+      </section>
+
       <!-- Daily Trail Challenge + Almost Earned -->
       <div class="grid-2">
         <section class="card card-stitched">
@@ -146,6 +158,9 @@
     `;
 
     root.querySelector('#bc-bored-btn').addEventListener('click', () => {
+      TC.ui.openBoredModal();
+    });
+    root.querySelector('#bc-bored-card-btn').addEventListener('click', () => {
       TC.ui.openBoredModal();
     });
     root.querySelector('#bc-view-cert').addEventListener('click', () => {

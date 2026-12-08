@@ -1,15 +1,32 @@
-/* "I'm Bored!" Random Challenge Spinner Modal */
+/* "I'm Bored!" Random Challenge Spinner Modal (40 Challenges + Quick Filter) */
 (function (TC) {
   let lastChallengeId = null;
 
-  function pickRandomChallenge() {
+  const FILTER_MODES = [
+    { id: 'all', label: 'Any Challenge' },
+    { id: 'quick', label: '5-Min Quick' },
+    { id: 'stem', label: 'STEM & Aviation' },
+    { id: 'camp', label: 'Camp & Nature' },
+    { id: 'active', label: 'Active & Kitchen' }
+  ];
+
+  function getFilteredPool(mode) {
     const list = TC.data.BORED_CHALLENGES || [];
-    if (!list.length) return null;
-    if (list.length === 1) return list[0];
-    let choice = list[Math.floor(Math.random() * list.length)];
+    if (mode === 'quick') return list.filter((c) => c.time === '5 min');
+    if (mode === 'stem') return list.filter((c) => c.category === 'STEM & Maker' || c.category === 'Aviation & Space');
+    if (mode === 'camp') return list.filter((c) => c.category === 'Camp & Trail' || c.category === 'Wildlife & Nature' || c.category === 'Fishing & Water');
+    if (mode === 'active') return list.filter((c) => c.category === 'Fitness & Grit' || c.category === 'Camp Kitchen' || c.category === 'Life Skills & Service');
+    return list;
+  }
+
+  function pickRandomChallenge(mode) {
+    const pool = getFilteredPool(mode);
+    if (!pool.length) return null;
+    if (pool.length === 1) return pool[0];
+    let choice = pool[Math.floor(Math.random() * pool.length)];
     let tries = 0;
-    while (choice.id === lastChallengeId && tries < 6) {
-      choice = list[Math.floor(Math.random() * list.length)];
+    while (choice.id === lastChallengeId && tries < 8) {
+      choice = pool[Math.floor(Math.random() * pool.length)];
       tries += 1;
     }
     lastChallengeId = choice.id;
@@ -20,7 +37,8 @@
     const backdrop = document.getElementById('modal-backdrop');
     const container = document.getElementById('modal-container');
     const store = TC.engine.store;
-    let current = pickRandomChallenge();
+    let activeMode = 'all';
+    let current = pickRandomChallenge(activeMode);
     let completed = false;
 
     function close() {
@@ -32,17 +50,25 @@
 
     function render() {
       if (!current) return;
+      const totalCount = (TC.data.BORED_CHALLENGES || []).length;
+      const poolCount = getFilteredPool(activeMode).length;
       const relatedBadge = current.badgeId ? TC.data.getBadgeById(current.badgeId) : null;
 
       container.innerHTML = `
         <button type="button" class="modal-close" id="bored-close" aria-label="Close modal">&times;</button>
 
         <div style="padding-right:34px;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-            <span class="pill pill-core">Random Adventure Spinner</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <span class="pill pill-core">&#9889; I'm Bored! Spinner (${totalCount} Challenges)</span>
             <span class="pill">${TC.utils.escapeHtml(current.category)}</span>
             <span class="pill">${TC.utils.escapeHtml(current.time)}</span>
             <span class="pill pill-success">+${current.xp} XP</span>
+          </div>
+
+          <div class="filter-bar" style="margin-bottom:14px;">
+            ${FILTER_MODES.map(
+              (m) => `<button type="button" class="chip ${activeMode === m.id ? 'active' : ''}" data-bored-mode="${m.id}">${m.label}</button>`
+            ).join('')}
           </div>
 
           <h2 style="margin:0 0 6px; font-family:var(--font-display); font-size:1.55rem;">
@@ -81,7 +107,7 @@
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" id="bored-spin-again">
-            &#8635; Spin Another Challenge
+            &#8635; Spin Another (${poolCount} in pool)
           </button>
 
           ${
@@ -96,8 +122,17 @@
 
       container.querySelector('#bored-close').addEventListener('click', close);
 
+      container.querySelectorAll('[data-bored-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.boredMode;
+          current = pickRandomChallenge(activeMode);
+          completed = false;
+          render();
+        });
+      });
+
       container.querySelector('#bored-spin-again').addEventListener('click', () => {
-        current = pickRandomChallenge();
+        current = pickRandomChallenge(activeMode);
         completed = false;
         render();
       });
