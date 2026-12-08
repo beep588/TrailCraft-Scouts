@@ -49,8 +49,15 @@
       const saved = await TC.storage.activeAdapter.loadProfile();
       if (saved && saved.scout) {
         this.state = Object.assign(createDefaultState(), saved);
-        if (!this.state.den || !this.state.den.members) {
+        if (!this.state.den || !Array.isArray(this.state.den.members)) {
           this.state.den = JSON.parse(JSON.stringify(TC.data.DEFAULT_DEN));
+        } else {
+          // Remove any legacy simulated placeholder members
+          const legacyIds = new Set(['m-1', 'm-2', 'm-3', 'm-4']);
+          this.state.den.members = this.state.den.members.filter((m) => !legacyIds.has(m.id));
+          if (this.state.den.weeklyQuest) {
+            this.state.den.weeklyQuest.baseProgress = 0;
+          }
         }
       }
       document.documentElement.setAttribute('data-theme', this.state.theme || 'light');

@@ -7,7 +7,7 @@
     const opts = TC.svg.AVATAR_OPTIONS;
     const den = state.den;
 
-    const questCurrent = Math.min(den.weeklyQuest.target, den.weeklyQuest.baseProgress + stats.totalPatches);
+    const questCurrent = Math.min(den.weeklyQuest.target, (den.weeklyQuest.baseProgress || 0) + stats.totalPatches);
     const questPct = Math.round((questCurrent / den.weeklyQuest.target) * 100);
 
     // Combine current scout into live Den leaderboard
@@ -99,6 +99,13 @@
           `
             )
             .join('')}
+          ${
+            den.members.length === 0
+              ? `<div style="padding:12px 14px; border-radius:10px; background:var(--bg-canvas); border:1.5px dashed var(--border-stitch); font-size:0.84rem; color:var(--ink-secondary);">
+                  No other scouts in your Den yet. Share your 6-letter Invite Code (<strong>${TC.utils.escapeHtml(den.inviteCode)}</strong>) with real friends or siblings to team up once multi-device sync is connected!
+                </div>`
+              : ''
+          }
         </div>
       </section>
 
