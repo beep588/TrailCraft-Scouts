@@ -111,6 +111,11 @@
       document.getElementById('brand-home-btn').addEventListener('click', () => this.navigate('basecamp'));
       document.getElementById('topbar-profile-btn').addEventListener('click', () => this.navigate('den'));
 
+      const boredBtn = document.getElementById('topbar-bored-btn');
+      if (boredBtn) {
+        boredBtn.addEventListener('click', () => TC.ui.openBoredModal());
+      }
+
       // Theme toggle
       document.getElementById('theme-toggle-btn').addEventListener('click', () => {
         TC.engine.store.toggleTheme();

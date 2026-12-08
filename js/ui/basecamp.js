@@ -24,6 +24,7 @@
           <p class="page-subtitle">${ageObj.label} (${ageObj.ages}) &middot; ${stats.currentRank.motto}</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-amber btn-sm" id="bc-bored-btn">&#9889; I'm Bored!</button>
           <button type="button" class="btn btn-secondary btn-sm" id="bc-view-cert">View Rank Certificate</button>
           <button type="button" class="btn btn-primary btn-sm" id="bc-log-now">+ Log Field Activity</button>
         </div>
@@ -144,6 +145,9 @@
       </div>
     `;
 
+    root.querySelector('#bc-bored-btn').addEventListener('click', () => {
+      TC.ui.openBoredModal();
+    });
     root.querySelector('#bc-view-cert').addEventListener('click', () => {
       TC.ui.openCertificateModal(stats.currentRank);
     });

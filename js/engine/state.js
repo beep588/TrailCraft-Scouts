@@ -196,6 +196,13 @@
       return true;
     },
 
+    completeBoredChallenge(challenge) {
+      if (!challenge) return false;
+      this.state.bonusXp += (challenge.xp || 25);
+      this.addLogEntry(`Completed "I'm Bored" Challenge: ${challenge.title}`, [challenge.tag]);
+      return true;
+    },
+
     getStats() {
       let totalPatches = 0;
       let coreBadgesEarned = 0;
