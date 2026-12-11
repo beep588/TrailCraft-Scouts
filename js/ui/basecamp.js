@@ -10,6 +10,9 @@
     const daily = TC.data.DAILY_CHALLENGES[dayIndex];
     const todayKey = new Date().toISOString().slice(0, 10);
     const dailyDone = Boolean(state.dailyChallengesDone[todayKey]);
+    const goodTurns = state.goodTurns || {};
+    const goodTurnDone = Boolean(goodTurns[todayKey]);
+    const goodTurnTotal = Object.keys(goodTurns).length;
 
     const xpPct = stats.nextRank
       ? Math.min(100, Math.round((stats.totalXp / stats.nextRank.minXp) * 100))
@@ -100,10 +103,59 @@
           <h3 class="card-title" style="margin-top:6px; font-size:1.3rem;">Feeling Bored? Spin a Random Challenge!</h3>
           <p style="margin:4px 0 0; font-size:0.9rem; color:var(--ink-secondary);">Pull a surprise 5–15 minute Outdoor or Indoor/Urban mission, earn +25 XP, and auto-log it to your Field Logbook.</p>
         </div>
-        <button type="button" class="btn btn-amber" id="bc-bored-card-btn" style="padding:12px 20px; font-size:0.98rem;">
-          &#9889; I'm Bored! Spin Now
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-amber" id="bc-bored-card-btn" style="padding:11px 18px; font-size:0.95rem;">
+            &#9889; I'm Bored! Spin Now
+          </button>
+          <button type="button" class="btn btn-primary" id="bc-games-btn" style="padding:11px 16px; font-size:0.95rem;">
+            &#127918; Scout Games
+          </button>
+        </div>
       </section>
+
+      <!-- Real Scouting: Daily Good Turn + Scout Oath -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">&#128293; Do a Good Turn Daily</h3>
+            <span class="pill pill-success">${goodTurnTotal} Good ${goodTurnTotal === 1 ? 'Turn' : 'Turns'}</span>
+          </div>
+          ${
+            goodTurnDone
+              ? `<div style="padding:10px 12px; border-radius:10px; background:var(--success-soft); border:1.5px solid var(--success); color:var(--success); font-size:0.88rem; font-weight:700;">
+                  &#10003; Today's Good Turn Complete: "${TC.utils.escapeHtml(goodTurns[todayKey])}" (+20 XP)
+                </div>`
+              : `<p style="margin:0 0 10px; font-size:0.86rem; color:var(--ink-secondary);">Real scouts look for one helpful thing to do every day without being asked. What was your Good Turn today?</p>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                  ${['Helped with chores', 'Picked up litter', 'Helped a sibling/friend', 'Tidied shared space']
+                    .map((gt) => `<button type="button" class="chip" data-quick-gt="${gt}">${gt}</button>`)
+                    .join('')}
+                </div>
+                <form id="bc-gt-form" style="display:flex; gap:8px;">
+                  <input id="bc-gt-input" type="text" class="text-input" placeholder="Or type your Good Turn..." required />
+                  <button type="submit" class="btn btn-primary btn-sm">Log (+20 XP)</button>
+                </form>`
+          }
+        </section>
+
+        <section class="card" style="background:var(--bg-surface);">
+          <div class="card-header">
+            <h3 class="card-title">&#9978; TrailCraft Scout Promise</h3>
+            ${state.scoutOathSigned ? '<span class="pill pill-success">&#10003; Oath Taken</span>' : '<span class="pill pill-core">+25 XP</span>'}
+          </div>
+          <p style="margin:0 0 8px; font-style:italic; font-size:0.9rem; color:var(--ink-primary);">
+            "On my honor, I will do my best to explore with curiosity, help others at all times, stay prepared in mind and body, and leave every place better than I found it."
+          </p>
+          <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:10px;">
+            <strong>Scout Law:</strong> Trustworthy &middot; Loyal &middot; Helpful &middot; Friendly &middot; Courteous &middot; Kind &middot; Brave &middot; Prepared
+          </div>
+          ${
+            state.scoutOathSigned
+              ? '<div style="font-size:0.82rem; font-weight:700; color:var(--pine-primary);">&#128293; Campfire lit! Live the Scout Law every day.</div>'
+              : '<button type="button" class="btn btn-amber btn-sm" id="bc-sign-oath">&#9995; Take the Scout Promise (+25 XP)</button>'
+          }
+        </section>
+      </div>
 
       <!-- Daily Trail Challenge + Almost Earned -->
       <div class="grid-2">
@@ -163,6 +215,40 @@
     root.querySelector('#bc-bored-card-btn').addEventListener('click', () => {
       TC.ui.openBoredModal();
     });
+    root.querySelector('#bc-games-btn').addEventListener('click', () => {
+      TC.app.navigate('games');
+    });
+
+    const signOathBtn = root.querySelector('#bc-sign-oath');
+    if (signOathBtn) {
+      signOathBtn.addEventListener('click', () => {
+        if (store.signScoutOath()) {
+          TC.ui.celebrate('Scout Promise Taken! +25 XP');
+          TC.app.renderCurrentView();
+        }
+      });
+    }
+
+    root.querySelectorAll('[data-quick-gt]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (store.completeGoodTurn(chip.dataset.quickGt)) {
+          TC.ui.celebrate('Daily Good Turn Logged! +20 XP');
+          TC.app.renderCurrentView();
+        }
+      });
+    });
+
+    const gtForm = root.querySelector('#bc-gt-form');
+    if (gtForm) {
+      gtForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = root.querySelector('#bc-gt-input').value.trim();
+        if (val && store.completeGoodTurn(val)) {
+          TC.ui.celebrate('Daily Good Turn Logged! +20 XP');
+          TC.app.renderCurrentView();
+        }
+      });
+    }
     root.querySelector('#bc-view-cert').addEventListener('click', () => {
       TC.ui.openCertificateModal(stats.currentRank);
     });

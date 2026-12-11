@@ -81,6 +81,9 @@
         case 'logbook':
           TC.ui.renderLogbook(root);
           break;
+        case 'games':
+          TC.ui.renderCampfireGames(root);
+          break;
         case 'den':
           TC.ui.renderDenProfile(root);
           break;

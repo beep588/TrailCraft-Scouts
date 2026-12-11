@@ -121,6 +121,7 @@
               ${tierData.tasks
                 .map((task) => {
                   const done = store.isTaskCompleted(badge.id, task);
+                  const proof = (bp.taskProofs && bp.taskProofs[task.id]) || null;
                   const logCount = task.logTag ? store.getTagCount(task.logTag) : 0;
                   return `
                     <div class="task-item ${done ? 'completed' : ''}">
@@ -144,6 +145,11 @@
                           <span class="path-label">Indoor / Urban Path</span>
                           ${TC.utils.escapeHtml(task.indoor)}
                         </div>
+                      </div>
+                      <div style="margin-top:8px; padding-left:30px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" class="text-input" data-proof-input="${task.id}" value="${TC.utils.escapeHtml(proof ? proof.note : '')}" placeholder="Tell how you did it (e.g. tied 3 knots in 40 sec)..." style="flex:1; min-width:170px; padding:6px 10px; font-size:0.8rem;" />
+                        <button type="button" class="btn btn-secondary btn-sm" data-proof-save="${task.id}" data-proof-path="outdoor">&#10003; Did Outdoor</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-proof-save="${task.id}" data-proof-path="indoor">&#10003; Did Indoor</button>
                       </div>
                     </div>
                   `;
@@ -289,6 +295,17 @@
         });
       });
 
+      container.querySelectorAll('[data-proof-save]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.proofSave;
+          const pathChoice = btn.dataset.proofPath;
+          const noteInput = container.querySelector(`[data-proof-input="${tid}"]`);
+          store.recordTaskProof(badge.id, tid, pathChoice, noteInput ? noteInput.value : '');
+          TC.app.toast(`Task completed (${pathChoice === 'outdoor' ? 'Outdoor' : 'Indoor'} Path)!`);
+          render();
+        });
+      });
+
       badge.quiz.forEach((_, qIdx) => {
         container.querySelectorAll(`input[name="bm-q-${qIdx}"]`).forEach((radio) => {
           radio.addEventListener('change', (e) => {
@@ -327,7 +344,11 @@
 
       function handleClaim() {
         if (store.claimTier(badge.id, activeTier)) {
-          TC.app.toast(`Badge Earned! ${badge.name} (${tierLabel}) added to your Virtual Sash!`);
+          if (TC.ui.celebrate) {
+            TC.ui.celebrate(`Badge Earned! ${badge.name} (${tierLabel}) added to your Virtual Sash!`);
+          } else {
+            TC.app.toast(`Badge Earned! ${badge.name} (${tierLabel}) added to your Virtual Sash!`);
+          }
           TC.app.syncChrome();
           render();
         }

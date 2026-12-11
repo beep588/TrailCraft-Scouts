@@ -26,6 +26,8 @@
       badgeProgress: opts.badgeProgress || {},
       logEntries: opts.logEntries || [],
       dailyChallengesDone: opts.dailyChallengesDone || {},
+      goodTurns: opts.goodTurns || {},
+      scoutOathSigned: Boolean(opts.scoutOathSigned),
       bonusXp: opts.bonusXp || 0,
       den: opts.den || JSON.parse(JSON.stringify(TC.data.DEFAULT_DEN)),
       userReactions: opts.userReactions || {}
@@ -317,6 +319,43 @@
       const bp = this.getBadgeProgress(badgeId);
       bp.tasksDone[taskId] = !bp.tasksDone[taskId];
       this.notify();
+    },
+
+    recordTaskProof(badgeId, taskId, pathChoice, note) {
+      const bp = this.getBadgeProgress(badgeId);
+      bp.tasksDone[taskId] = true;
+      bp.taskProofs = bp.taskProofs || {};
+      bp.taskProofs[taskId] = {
+        path: pathChoice || 'outdoor',
+        note: String(note || '').trim(),
+        date: new Date().toISOString()
+      };
+      this.notify();
+    },
+
+    completeGoodTurn(description) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      this.state.goodTurns = this.state.goodTurns || {};
+      if (this.state.goodTurns[todayKey]) return false;
+      const clean = String(description || '').trim() || 'Did a Good Turn today!';
+      this.state.goodTurns[todayKey] = clean;
+      this.state.bonusXp += 20;
+      this.addLogEntry(`Daily Good Turn: ${clean}`, ['#service']);
+      return true;
+    },
+
+    signScoutOath() {
+      if (this.state.scoutOathSigned) return false;
+      this.state.scoutOathSigned = true;
+      this.state.bonusXp += 25;
+      this.notify();
+      return true;
+    },
+
+    awardGameXp(gameName, xp, tag) {
+      this.state.bonusXp += (xp || 25);
+      this.addLogEntry(`Scout Training Grounds: Completed ${gameName}`, tag ? [tag] : []);
+      return true;
     },
 
     getHighestEarnedTier(badgeId) {
