@@ -1,38 +1,48 @@
-/* Persistence Layer: LocalStorageAdapter + Export/Import JSON + Supabase-Ready Interface */
+/* Persistence Layer: LocalStorageAdapter (Family & Multi-Child) + Export/Import JSON + Supabase-Ready Interface */
 (function (TC) {
-  const STORAGE_KEY = 'trailcraft_scouts_v1';
-  const SCHEMA_VERSION = 1;
+  const FAMILY_STORAGE_KEY = 'trailcraft_family_v1';
+  const LEGACY_STORAGE_KEY = 'trailcraft_scouts_v1';
+  const SCHEMA_VERSION = 2;
 
   class LocalStorageAdapter {
-    async loadProfile() {
+    async loadFamily() {
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return null;
-        return parsed;
+        const raw = window.localStorage.getItem(FAMILY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+        // Migrate legacy single-scout save if present
+        const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && legacy.scout) {
+            return { migratedLegacy: legacy };
+          }
+        }
+        return null;
       } catch (err) {
-        console.warn('TrailCraft: Failed to load profile from localStorage', err);
+        console.warn('TrailCraft: Failed to load family data from localStorage', err);
         return null;
       }
     }
 
-    async saveProfile(state) {
+    async saveFamily(familyData) {
       try {
-        const payload = Object.assign({}, state, {
+        const payload = Object.assign({}, familyData, {
           schemaVersion: SCHEMA_VERSION,
           updatedAt: new Date().toISOString()
         });
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        window.localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(payload));
         return true;
       } catch (err) {
-        console.warn('TrailCraft: Failed to save profile', err);
+        console.warn('TrailCraft: Failed to save family data', err);
         return false;
       }
     }
 
-    async exportSaveCode(state) {
-      const payload = Object.assign({}, state, {
+    async exportSaveCode(familyData) {
+      const payload = Object.assign({}, familyData, {
         schemaVersion: SCHEMA_VERSION,
         exportedAt: new Date().toISOString()
       });
@@ -41,15 +51,23 @@
 
     async importSaveCode(jsonString) {
       const parsed = JSON.parse(String(jsonString || '').trim());
-      if (!parsed || typeof parsed !== 'object' || !parsed.scout || !parsed.scout.username) {
+      if (!parsed || typeof parsed !== 'object') {
         throw new Error('Invalid TrailCraft save code. Make sure you pasted the full JSON.');
       }
-      await this.saveProfile(parsed);
-      return parsed;
+      // Support both Family (v2) and Legacy single-scout (v1) save codes
+      if (Array.isArray(parsed.children)) {
+        await this.saveFamily(parsed);
+        return { kind: 'family', data: parsed };
+      }
+      if (parsed.scout && parsed.scout.username) {
+        return { kind: 'legacy', data: parsed };
+      }
+      throw new Error('Unrecognized TrailCraft JSON format.');
     }
 
-    async resetProfile() {
-      window.localStorage.removeItem(STORAGE_KEY);
+    async resetAll() {
+      window.localStorage.removeItem(FAMILY_STORAGE_KEY);
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       return true;
     }
   }
@@ -57,23 +75,23 @@
   /**
    * Ready-to-wire Supabase Adapter Stub
    * Swap `TC.storage.activeAdapter = new TC.storage.SupabaseAdapter(supabaseClient)`
-   * once Supabase tables (`scouts`, `badge_progress`, `logbook_entries`, `dens`) are provisioned.
+   * once Supabase tables (`families`, `scouts`, `badge_progress`, `logbook_entries`, `dens`) are provisioned.
    */
   class SupabaseAdapter {
     constructor(client) {
       this.client = client || null;
     }
-    async loadProfile(scoutId) {
+    async loadFamily(familyId) {
       if (!this.client) throw new Error('Supabase client not configured');
-      const { data, error } = await this.client.from('scouts').select('*').eq('id', scoutId).single();
+      const { data, error } = await this.client.from('families').select('*').eq('id', familyId).single();
       if (error) throw error;
       return data;
     }
-    async saveProfile(state) {
+    async saveFamily(familyData) {
       if (!this.client) throw new Error('Supabase client not configured');
-      const { error } = await this.client.from('scouts').upsert({
-        id: state.scout.id,
-        payload: state,
+      const { error } = await this.client.from('families').upsert({
+        id: familyData.id,
+        payload: familyData,
         updated_at: new Date().toISOString()
       });
       if (error) throw error;

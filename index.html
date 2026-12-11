@@ -55,6 +55,10 @@
           <span class="theme-label">Camp Mode</span>
         </button>
 
+        <button type="button" id="topbar-switch-btn" class="icon-btn" title="Switch between family Scout accounts" aria-label="Switch Scout">
+          <span>Switch Kid</span>
+        </button>
+
         <button type="button" id="topbar-profile-btn" class="profile-pill" aria-label="Open My Den and Profile">
           <span id="topbar-avatar" class="topbar-avatar"></span>
           <span class="profile-pill-meta">
@@ -112,6 +116,13 @@
             <span class="nav-label">I'm Bored!</span>
             <span class="nav-badge" style="background:var(--amber-soft); color:var(--amber-hover);">42</span>
           </button>
+
+          <button type="button" class="nav-item" id="sidebar-parent-btn" style="margin-top:2px;">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <span class="nav-label">Parent Portal</span>
+          </button>
         </div>
 
         <div class="sidebar-footer">
@@ -153,25 +164,26 @@
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- Modular Vanilla JS (zero-build, deterministic load order) -->
-  <script defer src="js/namespace.js?v=3"></script>
-  <script defer src="js/data/tracks.js?v=3"></script>
-  <script defer src="js/data/badges.js?v=3"></script>
-  <script defer src="js/data/ranks.js?v=3"></script>
-  <script defer src="js/data/denData.js?v=3"></script>
-  <script defer src="js/storage/adapter.js?v=3"></script>
-  <script defer src="js/svg/icons.js?v=3"></script>
-  <script defer src="js/svg/patchGenerator.js?v=3"></script>
-  <script defer src="js/svg/avatarGenerator.js?v=3"></script>
-  <script defer src="js/engine/state.js?v=3"></script>
-  <script defer src="js/ui/onboarding.js?v=3"></script>
-  <script defer src="js/ui/basecamp.js?v=3"></script>
-  <script defer src="js/ui/sash.js?v=3"></script>
-  <script defer src="js/ui/catalog.js?v=3"></script>
-  <script defer src="js/ui/logbook.js?v=3"></script>
-  <script defer src="js/ui/denProfile.js?v=3"></script>
-  <script defer src="js/ui/badgeModal.js?v=3"></script>
-  <script defer src="js/ui/boredModal.js?v=3"></script>
-  <script defer src="js/ui/certificateModal.js?v=3"></script>
-  <script defer src="js/app.js?v=3"></script>
+  <script defer src="js/namespace.js?v=4"></script>
+  <script defer src="js/data/tracks.js?v=4"></script>
+  <script defer src="js/data/badges.js?v=4"></script>
+  <script defer src="js/data/ranks.js?v=4"></script>
+  <script defer src="js/data/denData.js?v=4"></script>
+  <script defer src="js/storage/adapter.js?v=4"></script>
+  <script defer src="js/svg/icons.js?v=4"></script>
+  <script defer src="js/svg/patchGenerator.js?v=4"></script>
+  <script defer src="js/svg/avatarGenerator.js?v=4"></script>
+  <script defer src="js/engine/state.js?v=4"></script>
+  <script defer src="js/ui/onboarding.js?v=4"></script>
+  <script defer src="js/ui/basecamp.js?v=4"></script>
+  <script defer src="js/ui/sash.js?v=4"></script>
+  <script defer src="js/ui/catalog.js?v=4"></script>
+  <script defer src="js/ui/logbook.js?v=4"></script>
+  <script defer src="js/ui/denProfile.js?v=4"></script>
+  <script defer src="js/ui/badgeModal.js?v=4"></script>
+  <script defer src="js/ui/boredModal.js?v=4"></script>
+  <script defer src="js/ui/parentPortal.js?v=4"></script>
+  <script defer src="js/ui/certificateModal.js?v=4"></script>
+  <script defer src="js/app.js?v=4"></script>
 </body>
 </html>

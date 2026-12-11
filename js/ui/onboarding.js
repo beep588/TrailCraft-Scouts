@@ -18,6 +18,9 @@
           <span class="pill pill-core">Welcome to TrailCraft Scouts</span>
           <h1 class="page-title" style="margin-top:8px;">Build Your Scout Handbook</h1>
           <p class="page-subtitle">No real names or personal info needed—pick a Scout Username, customize your uniform, and choose your Age Division.</p>
+          <div style="margin-top:10px;">
+            <button type="button" id="ob-parent-setup-btn" class="btn btn-secondary btn-sm">&#128274; Are you a Parent? Create a Family Account &amp; Add Kids &rarr;</button>
+          </div>
         </div>
 
         <div class="grid-2" style="align-items:start;">
@@ -97,6 +100,12 @@
           </div>
         </div>
       `;
+
+      container.querySelector('#ob-parent-setup-btn').addEventListener('click', () => {
+        backdrop.classList.add('hidden');
+        backdrop.setAttribute('aria-hidden', 'true');
+        TC.ui.openParentPortal();
+      });
 
       container.querySelector('#ob-username').addEventListener('input', (e) => {
         draft.username = e.target.value;

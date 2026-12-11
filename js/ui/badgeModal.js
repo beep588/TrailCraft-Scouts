@@ -13,6 +13,7 @@
     let activeTier = initialTier || 'bronze';
     const quizAnswers = {};
     let quizFeedback = null;
+    let promptVerifyBanner = false;
 
     function close() {
       backdrop.classList.add('hidden');
@@ -25,6 +26,7 @@
       const bp = store.getBadgeProgress(badge.id);
       const ageDiv = store.state.scout.ageDivision || 'trail';
       const tierData = badge.tiers[activeTier];
+      const tierLabel = activeTier.charAt(0).toUpperCase() + activeTier.slice(1);
       const tierEarned = Boolean(bp.earnedTiers[activeTier]);
       const tasksDone = store.areTierTasksDone(badge, activeTier);
       const verified = bp.quizPassed || bp.pinApproved;
@@ -58,10 +60,24 @@
           </div>
         </div>
 
+        <!-- Always-visible Earn Badge banner when ready to claim! -->
+        ${
+          canClaim
+            ? `<div style="margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--amber-soft); border:2px solid var(--amber-accent); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div style="font-weight:700; font-size:0.92rem; color:var(--ink-primary);">
+                  &#9733; All ${tierLabel} tasks &amp; verification complete!
+                </div>
+                <button type="button" class="btn btn-amber" id="bm-claim-top">
+                  &#9733; Earn ${tierLabel} Badge (+${tierData.xp} XP)
+                </button>
+              </div>`
+            : ''
+        }
+
         <!-- 3-Step Flow Navigation -->
         <div class="step-tabs" role="tablist">
           <button type="button" class="step-tab ${activeStep === 'learn' ? 'active' : ''}" data-step="learn">1. Learn</button>
-          <button type="button" class="step-tab ${activeStep === 'do' ? 'active' : ''}" data-step="do">2. Do Tasks</button>
+          <button type="button" class="step-tab ${activeStep === 'do' ? 'active' : ''}" data-step="do">2. Do Tasks ${tasksDone ? '&#10003;' : ''}</button>
           <button type="button" class="step-tab ${activeStep === 'verify' ? 'active' : ''}" data-step="verify">3. Verify ${verified ? '&#10003;' : ''}</button>
         </div>
 
@@ -80,7 +96,7 @@
                 <strong>Age Division Tip (${ageDiv.toUpperCase()}):</strong> ${TC.utils.escapeHtml(badge.fieldGuide.ageHint[ageDiv] || badge.fieldGuide.ageHint.trail)}
               </div>
               <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-                <button type="button" class="btn btn-primary" id="bm-go-do">Next: Choose Your Path Tasks &rarr;</button>
+                <button type="button" class="btn btn-primary" id="bm-go-do">Next: Do Tasks &rarr;</button>
               </div>
             </div>
           `
@@ -98,7 +114,7 @@
 
               ${
                 prevTierMissing
-                  ? `<div style="padding:10px 12px; border-radius:10px; background:var(--amber-soft); border:1px solid var(--amber-accent); font-size:0.84rem; margin-bottom:12px;">Earn the previous tier first to unlock claiming <strong>${activeTier}</strong>, though you can start checking off tasks now!</div>`
+                  ? `<div style="padding:10px 12px; border-radius:10px; background:var(--amber-soft); border:1px solid var(--amber-accent); font-size:0.84rem; margin-bottom:12px;">Earn the previous tier first to unlock claiming <strong>${tierLabel}</strong>, though you can start checking off tasks now!</div>`
                   : ''
               }
 
@@ -134,22 +150,41 @@
                 })
                 .join('')}
 
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap;">
-                <span style="font-size:0.84rem; color:var(--ink-secondary);">
-                  ${tierEarned ? `You earned the ${activeTier.toUpperCase()} patch!` : tasksDone ? 'All tasks complete for this tier!' : 'Complete either the Outdoor OR Indoor/Urban path for each task.'}
+              <div style="margin-top:14px; padding:14px; border-radius:12px; background:var(--bg-canvas); border:1.5px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span style="font-size:0.86rem; color:var(--ink-secondary);">
+                  ${
+                    tierEarned
+                      ? `<strong style="color:var(--success);">&#10003; You earned the ${tierLabel} Badge!</strong>`
+                      : tasksDone
+                      ? verified
+                        ? `<strong>All ${tierLabel} tasks done!</strong> Click the button to earn your patch.`
+                        : `<strong>All ${tierLabel} tasks done!</strong> Take the 3-question quiz (or get a Parent PIN) to earn your badge.`
+                      : 'Check off each task above (Outdoor OR Indoor/Urban path counts!).'
+                  }
                 </span>
+
                 ${
-                  canClaim
-                    ? `<button type="button" class="btn btn-amber" id="bm-claim-tier">Claim ${activeTier.toUpperCase()} Patch (+${tierData.xp} XP)!</button>`
-                    : !verified
-                    ? `<button type="button" class="btn btn-primary" id="bm-go-verify">Next: Verify Badge &rarr;</button>`
-                    : ''
+                  tierEarned
+                    ? `<span class="pill pill-success">&#10003; ${tierLabel} Earned</span>`
+                    : canClaim
+                    ? `<button type="button" class="btn btn-amber" id="bm-claim-tier">&#9733; Earn ${tierLabel} Badge (+${tierData.xp} XP)!</button>`
+                    : tasksDone && !prevTierMissing
+                    ? `<button type="button" class="btn btn-amber" id="bm-earn-needs-verify">&#9733; Earn ${tierLabel} Badge (Quick Quiz &rarr;)</button>`
+                    : `<button type="button" class="btn btn-secondary btn-sm" id="bm-go-verify">Go to Step 3: Verify &rarr;</button>`
                 }
               </div>
             </div>
           `
               : `
             <div style="display:grid; gap:16px;">
+              ${
+                promptVerifyBanner && !verified
+                  ? `<div style="padding:10px 14px; border-radius:10px; background:var(--amber-soft); border:1.5px solid var(--amber-accent); font-size:0.88rem; font-weight:700;">
+                      Almost there! Pass this quick 3-question quiz (2/3) OR have a parent enter their 4-digit PIN to unlock your ${tierLabel} Badge!
+                    </div>`
+                  : ''
+              }
+
               <!-- 3-Question Field Quiz -->
               <div class="card" style="background:var(--bg-canvas);">
                 <div class="card-header">
@@ -191,7 +226,7 @@
               <div class="card" style="background:var(--bg-canvas);">
                 <div class="card-header">
                   <h3 class="card-title">Parent / Den Leader PIN Approval</h3>
-                  ${bp.pinApproved ? '<span class="stamp-seal">&#10003; Den Leader Approved</span>' : ''}
+                  ${bp.pinApproved ? '<span class="stamp-seal">&#10003; Parent Approved</span>' : ''}
                 </div>
                 <p style="margin:0 0 10px; font-size:0.84rem; color:var(--ink-secondary);">Optional: A parent or Den Leader can enter their 4-digit PIN to stamp this badge as verified.</p>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -202,11 +237,13 @@
 
               ${
                 canClaim
-                  ? `<button type="button" class="btn btn-amber" id="bm-claim-tier-verify" style="width:100%; padding:13px; font-size:1rem;">
-                      &#9733; Claim ${activeTier.toUpperCase()} Patch (+${tierData.xp} XP)!
+                  ? `<button type="button" class="btn btn-amber" id="bm-claim-tier-verify" style="width:100%; padding:14px; font-size:1.02rem;">
+                      &#9733; Earn ${tierLabel} Badge (+${tierData.xp} XP)!
                     </button>`
+                  : tierEarned
+                  ? `<div style="text-align:center; padding:12px; border-radius:10px; background:var(--success-soft); color:var(--success); font-weight:700;">&#10003; ${tierLabel} Badge Earned &amp; Added to Your Virtual Sash!</div>`
                   : verified && !tasksDone
-                  ? `<div style="text-align:center; font-size:0.86rem; color:var(--ink-secondary);">Verified! Finish checking off your <strong>${activeTier}</strong> tasks on Step 2 to claim your patch.</div>`
+                  ? `<div style="text-align:center; font-size:0.86rem; color:var(--ink-secondary);">Verified! Now check off your <strong>${tierLabel}</strong> tasks on Step 2 to earn your badge.</div>`
                   : ''
               }
             </div>
@@ -229,6 +266,15 @@
       const goVerify = container.querySelector('#bm-go-verify');
       if (goVerify) goVerify.addEventListener('click', () => { activeStep = 'verify'; render(); });
 
+      const earnNeedsVerify = container.querySelector('#bm-earn-needs-verify');
+      if (earnNeedsVerify) {
+        earnNeedsVerify.addEventListener('click', () => {
+          promptVerifyBanner = true;
+          activeStep = 'verify';
+          render();
+        });
+      }
+
       container.querySelectorAll('[data-tier]').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeTier = btn.dataset.tier;
@@ -243,7 +289,6 @@
         });
       });
 
-      // Quiz handlers
       badge.quiz.forEach((_, qIdx) => {
         container.querySelectorAll(`input[name="bm-q-${qIdx}"]`).forEach((radio) => {
           radio.addEventListener('change', (e) => {
@@ -262,9 +307,9 @@
           quizFeedback = { score };
           if (score >= 2) {
             store.markQuizPassed(badge.id);
-            TC.app.toast(`Field Quiz Passed (${score}/3)!`);
+            TC.app.toast(`Field Quiz Passed (${score}/3)! Click "Earn Badge" to claim your patch!`);
           } else {
-            TC.app.toast(`Scored ${score}/3 — review the tips and try again!`);
+            TC.app.toast(`Scored ${score}/3 — review the explanations and try again!`);
           }
           render();
         });
@@ -282,16 +327,16 @@
 
       function handleClaim() {
         if (store.claimTier(badge.id, activeTier)) {
-          TC.app.toast(`Patch Unlocked! ${badge.name} (${activeTier.toUpperCase()}) added to your Sash!`);
+          TC.app.toast(`Badge Earned! ${badge.name} (${tierLabel}) added to your Virtual Sash!`);
           TC.app.syncChrome();
           render();
         }
       }
 
-      const claimBtn1 = container.querySelector('#bm-claim-tier');
-      if (claimBtn1) claimBtn1.addEventListener('click', handleClaim);
-      const claimBtn2 = container.querySelector('#bm-claim-tier-verify');
-      if (claimBtn2) claimBtn2.addEventListener('click', handleClaim);
+      ['#bm-claim-top', '#bm-claim-tier', '#bm-claim-tier-verify'].forEach((sel) => {
+        const el = container.querySelector(sel);
+        if (el) el.addEventListener('click', handleClaim);
+      });
     }
 
     backdrop.onclick = (e) => {

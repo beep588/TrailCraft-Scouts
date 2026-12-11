@@ -184,10 +184,14 @@
           </section>
 
           <section class="card">
-            <h3 class="card-title" style="margin-bottom:8px;">Parent / Den Leader 4-Digit PIN</h3>
-            <p style="margin:0 0 10px; font-size:0.82rem; color:var(--ink-secondary);">Set an optional 4-digit PIN to apply an official Den Leader approval stamp on any badge.</p>
+            <h3 class="card-title" style="margin-bottom:8px;">Parent Account &amp; Family Kids</h3>
+            <p style="margin:0 0 10px; font-size:0.82rem; color:var(--ink-secondary);">Create a Parent Account to add multiple children, let kids switch accounts, and approve badges with your 4-digit PIN.</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button type="button" class="btn btn-primary btn-sm" id="prof-open-parent">&#128274; Open Parent Portal</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="prof-open-switch">Switch Kid Account</button>
+            </div>
             <div style="display:flex; gap:8px;">
-              <input id="prof-pin-input" type="password" inputmode="numeric" maxlength="4" class="text-input" placeholder="${state.scout.parentPin ? 'PIN Set (••••)' : 'Set 4-digit PIN (e.g. 1234)'}" style="max-width:220px;" />
+              <input id="prof-pin-input" type="password" inputmode="numeric" maxlength="4" class="text-input" placeholder="${state.scout.parentPin ? 'PIN Set (••••)' : 'Quick-set 4-digit PIN (e.g. 1234)'}" style="max-width:220px;" />
               <button type="button" class="btn btn-secondary btn-sm" id="prof-save-pin">Save PIN</button>
             </div>
           </section>
@@ -260,27 +264,30 @@
       TC.app.syncChrome();
     });
 
+    root.querySelector('#prof-open-parent').addEventListener('click', () => TC.ui.openParentPortal());
+    root.querySelector('#prof-open-switch').addEventListener('click', () => TC.ui.openScoutSwitcher());
+
     root.querySelector('#prof-save-pin').addEventListener('click', () => {
       const pin = root.querySelector('#prof-pin-input').value.trim();
-      if (!/^\d{4}$/.test(pin)) {
-        TC.app.toast('Please enter exactly 4 digits for the Parent PIN.');
-        return;
+      const res = store.setupParentAccount(
+        (store.family.parent && store.family.parent.name) || 'Parent / Den Leader',
+        pin
+      );
+      TC.app.toast(res.message);
+      if (res.ok) {
+        root.querySelector('#prof-pin-input').value = '';
+        TC.ui.renderDenProfile(root);
       }
-      state.scout.parentPin = pin;
-      store.notify();
-      root.querySelector('#prof-pin-input').value = '';
-      TC.app.toast('Parent / Den Leader PIN saved!');
-      TC.ui.renderDenProfile(root);
     });
 
     const jsonArea = root.querySelector('#prof-json-area');
     const jsonText = root.querySelector('#prof-json-text');
 
     root.querySelector('#prof-export-btn').addEventListener('click', async () => {
-      const code = await TC.storage.activeAdapter.exportSaveCode(state);
+      const code = await TC.storage.activeAdapter.exportSaveCode(store.family);
       jsonArea.classList.remove('hidden');
       jsonText.value = code;
-      TC.app.toast('Save code generated! Copy and keep it safe.');
+      TC.app.toast('Family save code generated! Copy and keep it safe.');
     });
 
     root.querySelector('#prof-import-toggle').addEventListener('click', () => {
@@ -296,8 +303,12 @@
 
     root.querySelector('#prof-apply-import').addEventListener('click', async () => {
       try {
-        const restored = await TC.storage.activeAdapter.importSaveCode(jsonText.value);
-        store.state = restored;
+        const res = await TC.storage.activeAdapter.importSaveCode(jsonText.value);
+        if (res.kind === 'family') {
+          store.family = res.data;
+        } else {
+          store.state = res.data;
+        }
         store.notify();
         TC.app.toast('Handbook progress restored!');
         TC.app.syncChrome();

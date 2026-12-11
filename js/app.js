@@ -113,6 +113,16 @@
         sidebarBoredBtn.addEventListener('click', () => TC.ui.openBoredModal());
       }
 
+      const sidebarParentBtn = document.getElementById('sidebar-parent-btn');
+      if (sidebarParentBtn) {
+        sidebarParentBtn.addEventListener('click', () => TC.ui.openParentPortal());
+      }
+
+      const switchBtn = document.getElementById('topbar-switch-btn');
+      if (switchBtn) {
+        switchBtn.addEventListener('click', () => TC.ui.openScoutSwitcher());
+      }
+
       document.getElementById('brand-home-btn').addEventListener('click', () => this.navigate('basecamp'));
       document.getElementById('topbar-profile-btn').addEventListener('click', () => this.navigate('den'));
 
