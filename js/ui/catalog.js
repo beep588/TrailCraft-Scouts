@@ -87,7 +87,7 @@
                     <article class="badge-card" data-open-badge="${badge.id}" tabindex="0" role="button">
                       <div class="badge-card-top">
                         <div class="badge-card-patch">
-                          ${TC.svg.renderPatch(badge, highest || 'bronze', 72)}
+                          ${TC.svg.renderPatch(badge, highest || 'locked', 72)}
                         </div>
                         <div style="min-width:0;">
                           <h3 class="badge-card-title">${TC.utils.escapeHtml(badge.name)}</h3>

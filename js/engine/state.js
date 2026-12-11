@@ -318,7 +318,9 @@
     toggleTask(badgeId, taskId) {
       const bp = this.getBadgeProgress(badgeId);
       bp.tasksDone[taskId] = !bp.tasksDone[taskId];
+      const awarded = bp.tasksDone[taskId] ? this.checkAndAutoAwardBadge(badgeId) : null;
       this.notify();
+      return awarded;
     },
 
     recordTaskProof(badgeId, taskId, pathChoice, note) {
@@ -330,7 +332,28 @@
         note: String(note || '').trim(),
         date: new Date().toISOString()
       };
+      const awarded = this.checkAndAutoAwardBadge(badgeId);
       this.notify();
+      return awarded;
+    },
+
+    checkAndAutoAwardBadge(badgeId) {
+      const badge = TC.data.getBadgeById(badgeId);
+      if (!badge) return null;
+      const bp = this.getBadgeProgress(badgeId);
+      const tiers = ['bronze', 'silver', 'gold'];
+      let lastAwarded = null;
+      for (let i = 0; i < tiers.length; i++) {
+        const tk = tiers[i];
+        if (bp.earnedTiers[tk]) continue;
+        if (tk === 'silver' && !bp.earnedTiers.bronze) break;
+        if (tk === 'gold' && !bp.earnedTiers.silver) break;
+        if (this.areTierTasksDone(badge, tk)) {
+          bp.earnedTiers[tk] = new Date().toISOString();
+          lastAwarded = { badge, tier: tk, xp: badge.tiers[tk].xp };
+        }
+      }
+      return lastAwarded;
     },
 
     completeGoodTurn(description) {
@@ -377,9 +400,7 @@
       if (bp.earnedTiers[tierKey]) return false;
       if (tierKey === 'silver' && !bp.earnedTiers.bronze) return false;
       if (tierKey === 'gold' && !bp.earnedTiers.silver) return false;
-      const tasksDone = this.areTierTasksDone(badge, tierKey);
-      const verified = bp.quizPassed || bp.pinApproved;
-      return tasksDone && verified;
+      return this.areTierTasksDone(badge, tierKey);
     },
 
     claimTier(badgeId, tierKey) {
@@ -394,7 +415,10 @@
 
     markQuizPassed(badgeId) {
       const bp = this.getBadgeProgress(badgeId);
-      bp.quizPassed = true;
+      if (!bp.quizPassed) {
+        bp.quizPassed = true;
+        this.state.bonusXp += 50;
+      }
       this.notify();
     },
 
@@ -436,6 +460,10 @@
               if (count >= (task.logTarget || 1) && !bp.tasksDone[task.id]) {
                 bp.tasksDone[task.id] = true;
                 progressed.push(`${badge.name} (${tierKey}): ${task.title}`);
+                const awarded = this.checkAndAutoAwardBadge(badge.id);
+                if (awarded) {
+                  progressed.push(`★ EARNED ${badge.name} (${awarded.tier.toUpperCase()})!`);
+                }
               } else if (count < (task.logTarget || 1)) {
                 progressed.push(`${badge.name} (${count}/${task.logTarget} ${task.logTag})`);
               }

@@ -171,12 +171,13 @@
 
                 ${
                   tierEarned
-                    ? `<span class="pill pill-success">&#10003; ${tierLabel} Earned</span>`
+                    ? `<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <span class="pill pill-success">&#10003; ${tierLabel} Earned!</span>
+                        <button type="button" class="btn btn-primary btn-sm" id="bm-view-my-badges">See in My Badges &rarr;</button>
+                      </div>`
                     : canClaim
                     ? `<button type="button" class="btn btn-amber" id="bm-claim-tier">&#9733; Earn ${tierLabel} Badge (+${tierData.xp} XP)!</button>`
-                    : tasksDone && !prevTierMissing
-                    ? `<button type="button" class="btn btn-amber" id="bm-earn-needs-verify">&#9733; Earn ${tierLabel} Badge (Quick Quiz &rarr;)</button>`
-                    : `<button type="button" class="btn btn-secondary btn-sm" id="bm-go-verify">Go to Step 3: Verify &rarr;</button>`
+                    : `<button type="button" class="btn btn-secondary btn-sm" id="bm-go-verify">Bonus Quiz (+50 XP) &rarr;</button>`
                 }
               </div>
             </div>
@@ -288,9 +289,20 @@
         });
       });
 
+      const viewMyBadges = container.querySelector('#bm-view-my-badges');
+      if (viewMyBadges) {
+        viewMyBadges.addEventListener('click', () => {
+          close();
+          TC.app.navigate('sash');
+        });
+      }
+
       container.querySelectorAll('[data-task-id]').forEach((cb) => {
         cb.addEventListener('change', () => {
-          store.toggleTask(badge.id, cb.dataset.taskId);
+          const awarded = store.toggleTask(badge.id, cb.dataset.taskId);
+          if (awarded && TC.ui.celebrate) {
+            TC.ui.celebrate(`Badge Earned! ${awarded.badge.name} (${awarded.tier.toUpperCase()}) unlocked in My Badges! (+${awarded.xp} XP)`);
+          }
           render();
         });
       });
@@ -300,8 +312,12 @@
           const tid = btn.dataset.proofSave;
           const pathChoice = btn.dataset.proofPath;
           const noteInput = container.querySelector(`[data-proof-input="${tid}"]`);
-          store.recordTaskProof(badge.id, tid, pathChoice, noteInput ? noteInput.value : '');
-          TC.app.toast(`Task completed (${pathChoice === 'outdoor' ? 'Outdoor' : 'Indoor'} Path)!`);
+          const awarded = store.recordTaskProof(badge.id, tid, pathChoice, noteInput ? noteInput.value : '');
+          if (awarded && TC.ui.celebrate) {
+            TC.ui.celebrate(`Badge Earned! ${awarded.badge.name} (${awarded.tier.toUpperCase()}) unlocked in My Badges! (+${awarded.xp} XP)`);
+          } else {
+            TC.app.toast(`Task completed (${pathChoice === 'outdoor' ? 'Outdoor' : 'Indoor'} Path)!`);
+          }
           render();
         });
       });

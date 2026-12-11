@@ -70,9 +70,9 @@
     const iconSvg = TC.svg.ICONS[badge.iconId] || TC.svg.ICONS.compass;
     const pid = 'twill_' + (++uidCounter);
 
-    const fabricFill = isLocked ? 'rgba(155, 148, 134, 0.14)' : pal.fabric;
-    const fieldFill = isLocked ? 'rgba(255, 255, 255, 0.06)' : pal.field;
-    const iconColor = isLocked ? 'rgba(160, 154, 142, 0.55)' : pal.ink;
+    const fabricFill = isLocked ? '#6E736E' : pal.fabric;
+    const fieldFill = isLocked ? '#9EA39E' : pal.field;
+    const iconColor = isLocked ? '#4B504B' : pal.ink;
 
     const defs = `
       <defs>
@@ -86,8 +86,9 @@
     if (geom.isCircle) {
       if (isLocked) {
         shapeLayers = `
-          <circle cx="50" cy="50" r="44" fill="${fabricFill}" stroke="${tierStyle.rim}" stroke-width="3" stroke-dasharray="6 4"/>
-          <circle cx="50" cy="50" r="37" fill="none" stroke="${tierStyle.stitch}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.7"/>
+          <circle cx="50" cy="50" r="44" fill="${fabricFill}" stroke="#8D928D" stroke-width="4" stroke-dasharray="6 3"/>
+          <circle cx="50" cy="50" r="37" fill="none" stroke="#C5C9C5" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7"/>
+          <circle cx="50" cy="48" r="28" fill="${fieldFill}" stroke="#7B807B" stroke-width="1.8"/>
         `;
       } else {
         shapeLayers = `
@@ -101,8 +102,9 @@
     } else {
       if (isLocked) {
         shapeLayers = `
-          <path d="${geom.outer}" fill="${fabricFill}" stroke="${tierStyle.rim}" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round"/>
-          <path d="${geom.inner}" fill="none" stroke="${tierStyle.stitch}" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.7" stroke-linejoin="round"/>
+          <path d="${geom.outer}" fill="${fabricFill}" stroke="#8D928D" stroke-width="4" stroke-dasharray="6 3" stroke-linejoin="round"/>
+          <path d="${geom.inner}" fill="none" stroke="#C5C9C5" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7" stroke-linejoin="round"/>
+          <path d="${geom.field}" fill="${fieldFill}" stroke="#7B807B" stroke-width="1.8" stroke-linejoin="round"/>
         `;
       } else {
         shapeLayers = `
@@ -118,7 +120,7 @@
     const starsMarkup = isLocked ? '' : renderStars(tierStyle.stars, tierStyle.rim);
 
     return `
-      <svg class="patch-svg patch-${tKey}" viewBox="0 0 100 100" width="${px}" height="${px}" role="img" aria-label="${TC.utils.escapeHtml(badge.name)} (${tierStyle.label})">
+      <svg class="patch-svg patch-${tKey}" viewBox="0 0 100 100" width="${px}" height="${px}" style="${isLocked ? 'opacity:0.46; filter:grayscale(100%);' : ''}" role="img" aria-label="${TC.utils.escapeHtml(badge.name)} (${tierStyle.label})">
         ${defs}
         ${shapeLayers}
         <g transform="translate(29, 25) scale(1.75)" style="color: ${iconColor};">
