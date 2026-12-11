@@ -25,7 +25,10 @@
     function render() {
       const bp = store.getBadgeProgress(badge.id);
       const ageDiv = store.state.scout.ageDivision || 'trail';
+      const ageObj = TC.data.AGE_DIVISIONS.find((a) => a.id === ageDiv) || TC.data.AGE_DIVISIONS[1];
       const tierData = badge.tiers[activeTier];
+      const adaptedTasks = TC.data.getAdaptedTasks ? TC.data.getAdaptedTasks(badge, activeTier, ageDiv) : tierData.tasks;
+      const adaptedQuiz = TC.data.getAdaptedQuiz ? TC.data.getAdaptedQuiz(badge, ageDiv) : badge.quiz;
       const tierLabel = activeTier.charAt(0).toUpperCase() + activeTier.slice(1);
       const tierEarned = Boolean(bp.earnedTiers[activeTier]);
       const tasksDone = store.areTierTasksDone(badge, activeTier);
@@ -46,7 +49,7 @@
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
               <span class="pill">${track.name}</span>
               ${badge.isCore ? '<span class="pill pill-core">Core Rank Badge</span>' : ''}
-              <span class="pill">${badge.difficulty === 'quick' ? 'Quick' : 'Weekend'}</span>
+              <span class="pill pill-success">${ageObj.label} (${ageObj.ages})</span>
             </div>
             <h2 style="margin:0; font-family:var(--font-display); font-size:1.5rem;">${TC.utils.escapeHtml(badge.name)}</h2>
             <div class="tier-pips">
@@ -118,7 +121,7 @@
                   : ''
               }
 
-              ${tierData.tasks
+              ${adaptedTasks
                 .map((task) => {
                   const done = store.isTaskCompleted(badge.id, task);
                   const proof = (bp.taskProofs && bp.taskProofs[task.id]) || null;
@@ -132,6 +135,11 @@
                           ${
                             task.logTag
                               ? `<div style="font-size:0.75rem; color:var(--pine-primary); font-weight:700; margin-top:2px;">Field Logbook Auto-Progress: ${Math.min(logCount, task.logTarget || 1)}/${task.logTarget || 1} entries with ${task.logTag}</div>`
+                              : ''
+                          }
+                          ${
+                            task.seniorNote
+                              ? `<div style="font-size:0.76rem; color:var(--amber-hover); font-weight:700; margin-top:3px;">&#9733; ${TC.utils.escapeHtml(task.seniorNote)}</div>`
                               : ''
                           }
                         </div>
@@ -199,7 +207,7 @@
                   ${bp.quizPassed ? '<span class="pill pill-success">&#10003; Quiz Passed</span>' : '<span class="pill">Score 2/3 or higher</span>'}
                 </div>
 
-                ${badge.quiz
+                ${adaptedQuiz
                   .map(
                     (q, qIdx) => `
                   <div class="quiz-question">
@@ -322,7 +330,7 @@
         });
       });
 
-      badge.quiz.forEach((_, qIdx) => {
+      adaptedQuiz.forEach((_, qIdx) => {
         container.querySelectorAll(`input[name="bm-q-${qIdx}"]`).forEach((radio) => {
           radio.addEventListener('change', (e) => {
             quizAnswers[qIdx] = Number(e.target.value);
@@ -334,13 +342,13 @@
       if (submitQuizBtn) {
         submitQuizBtn.addEventListener('click', () => {
           let score = 0;
-          badge.quiz.forEach((q, idx) => {
+          adaptedQuiz.forEach((q, idx) => {
             if (quizAnswers[idx] === q.answerIndex) score += 1;
           });
           quizFeedback = { score };
           if (score >= 2) {
             store.markQuizPassed(badge.id);
-            TC.app.toast(`Field Quiz Passed (${score}/3)! Click "Earn Badge" to claim your patch!`);
+            TC.app.toast(`Field Quiz Passed (${score}/3)! +50 Bonus XP!`);
           } else {
             TC.app.toast(`Scored ${score}/3 — review the explanations and try again!`);
           }

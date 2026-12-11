@@ -48,6 +48,22 @@
   COMPASS_QUESTIONS[4].ans = 0;
   COMPASS_QUESTIONS[4].explain = 'When facing South, East is on your left and West (the setting sun) is on your right!';
 
+  const MORSE_WORDS_JUNIOR = [
+    { word: 'HI', hint: 'A friendly 2-letter greeting!' },
+    { word: 'SOS', hint: '3 dots, 3 dashes, 3 dots — Scout help signal!' },
+    { word: 'SUN', hint: 'Big bright daytime star in the sky' },
+    { word: 'DOG', hint: 'A furry barking pet' },
+    { word: 'BUG', hint: 'A tiny 6-legged creature in the grass' }
+  ];
+
+  const COMPASS_QUESTIONS_JUNIOR = [
+    { q: 'Look at the compass picture! What letter is at the TOP?', options: ['N (North)', 'S (South)', 'E (East)'], ans: 0, explain: 'N stands for North—right at the top!' },
+    { q: 'What letter is at the BOTTOM of the compass?', options: ['N (North)', 'S (South)', 'W (West)'], ans: 1, explain: 'S stands for South—at the bottom!' },
+    { q: 'Where does the Sun come up every morning?', options: ['East (E)', 'Underground', 'North (N)'], ans: 0, explain: 'The Sun rises in the East every morning!' },
+    { q: 'Which direction is the OPPOSITE of North?', options: ['South (S)', 'East (E)', 'Up'], ans: 0, explain: 'North and South are opposites!' },
+    { q: 'What letter is on the RIGHT side of the compass?', options: ['E (East)', 'W (West)', 'S (South)'], ans: 0, explain: 'E (East) sits on the right side!' }
+  ];
+
   let packSelected = new Set();
   let packResult = null;
 
@@ -178,7 +194,9 @@
         TC.ui.renderCampfireGames(root);
       });
     } else if (activeGame === 'morse') {
-      const target = MORSE_WORDS[morseIdx % MORSE_WORDS.length];
+      const isJunior = store.state.scout.ageDivision === 'junior';
+      const wordPool = isJunior ? MORSE_WORDS_JUNIOR : MORSE_WORDS;
+      const target = wordPool[morseIdx % wordPool.length];
       const morseString = wordToMorse(target.word);
 
       stage.innerHTML = `
@@ -186,7 +204,7 @@
           <section class="card">
             <div class="card-header">
               <h2 class="card-title">Decode the Campfire Signal</h2>
-              <span class="pill pill-core">Word ${(morseIdx % MORSE_WORDS.length) + 1} of ${MORSE_WORDS.length}</span>
+              <span class="pill pill-core">Word ${(morseIdx % wordPool.length) + 1} of ${wordPool.length}${isJunior ? ' (Junior)' : ''}</span>
             </div>
 
             <div style="text-align:center; padding:18px; border-radius:14px; background:#141D18; color:#F5F0E6; margin-bottom:14px;">
@@ -277,13 +295,15 @@
       stage.querySelector('#morse-space-btn').addEventListener('click', () => { customTapCode += ' / '; TC.ui.renderCampfireGames(root); });
       stage.querySelector('#morse-clear-btn').addEventListener('click', () => { customTapCode = ''; TC.ui.renderCampfireGames(root); });
     } else {
-      // GAME 3: Compass Trail Quest
-      const cq = COMPASS_QUESTIONS[compassIdx % COMPASS_QUESTIONS.length];
+      // GAME 3: Compass Trail Quest (Age-Adapted!)
+      const isJunior = store.state.scout.ageDivision === 'junior';
+      const qPool = isJunior ? COMPASS_QUESTIONS_JUNIOR : COMPASS_QUESTIONS;
+      const cq = qPool[compassIdx % qPool.length];
       stage.innerHTML = `
         <section class="card">
           <div class="card-header">
-            <h2 class="card-title">Compass Trail Quest</h2>
-            <span class="pill pill-core">Score: ${compassScore} / ${COMPASS_QUESTIONS.length}</span>
+            <h2 class="card-title">Compass Trail Quest ${isJunior ? '(Junior Mode)' : ''}</h2>
+            <span class="pill pill-core">Score: ${compassScore} / ${qPool.length}</span>
           </div>
 
           <div class="grid-2" style="align-items:center;">
@@ -307,11 +327,11 @@
                 compassFinished
                   ? `<div style="text-align:center; padding:18px;">
                       <h3 class="card-title">Trail Quest Complete!</h3>
-                      <p style="font-size:1rem; margin:8px 0 14px;">You navigated <strong>${compassScore} / ${COMPASS_QUESTIONS.length}</strong> bearings!</p>
+                      <p style="font-size:1rem; margin:8px 0 14px;">You navigated <strong>${compassScore} / ${qPool.length}</strong> bearings!</p>
                       <button type="button" class="btn btn-primary" id="compass-restart">Play Trail Quest Again</button>
                     </div>`
                   : `
-                <div style="font-size:0.78rem; font-weight:700; color:var(--amber-accent); margin-bottom:4px;">Trail Bearing ${compassIdx + 1} of ${COMPASS_QUESTIONS.length}</div>
+                <div style="font-size:0.78rem; font-weight:700; color:var(--amber-accent); margin-bottom:4px;">Trail Bearing ${compassIdx + 1} of ${qPool.length}</div>
                 <h3 style="margin:0 0 12px; font-size:1.05rem;">${cq.q}</h3>
                 <div style="display:grid; gap:8px; margin-bottom:12px;">
                   ${cq.options.map((opt, idx) => `<button type="button" class="btn btn-secondary" data-compass-opt="${idx}" style="justify-content:flex-start;">${opt}</button>`).join('')}
@@ -344,11 +364,11 @@
           } else {
             compassFeedback = `&#10007; Close! ${cq.explain}`;
           }
-          if (compassIdx + 1 >= COMPASS_QUESTIONS.length) {
+          if (compassIdx + 1 >= qPool.length) {
             compassFinished = true;
-            if (compassScore >= 4) {
+            if (compassScore >= 3) {
               store.awardGameXp('Compass Trail Quest', 30, '#camping');
-              TC.ui.celebrate(`Navigator Pro (${compassScore}/${COMPASS_QUESTIONS.length})! +30 XP`);
+              TC.ui.celebrate(`Navigator Pro (${compassScore}/${qPool.length})! +30 XP`);
             }
           } else {
             compassIdx += 1;

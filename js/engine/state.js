@@ -390,9 +390,12 @@
     },
 
     areTierTasksDone(badge, tierKey) {
-      const tier = badge.tiers[tierKey];
-      if (!tier) return false;
-      return tier.tasks.every((t) => this.isTaskCompleted(badge.id, t));
+      const ageDiv = (this.state.scout && this.state.scout.ageDivision) || 'trail';
+      const tasks = TC.data.getAdaptedTasks
+        ? TC.data.getAdaptedTasks(badge, tierKey, ageDiv)
+        : (badge.tiers[tierKey] && badge.tiers[tierKey].tasks) || [];
+      if (!tasks.length) return false;
+      return tasks.every((t) => this.isTaskCompleted(badge.id, t));
     },
 
     canClaimTier(badge, tierKey) {
@@ -509,7 +512,10 @@
           ? 'gold'
           : null;
         if (!nextTier) return;
-        const tasks = badge.tiers[nextTier].tasks;
+        const ageDiv = (this.state.scout && this.state.scout.ageDivision) || 'trail';
+        const tasks = TC.data.getAdaptedTasks
+          ? TC.data.getAdaptedTasks(badge, nextTier, ageDiv)
+          : badge.tiers[nextTier].tasks;
         const doneCount = tasks.filter((t) => this.isTaskCompleted(badge.id, t)).length;
         const left = tasks.length - doneCount;
         if (left <= 1) {
